@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{HH:mm:ss.SSS} %highlight(%-5level) %magenta([%thread]) %cyan(%logger{36}:%line) - %msg%n%ex{full, filters(jdk.internal.reflect, java.lang.reflect, sun.reflect)}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <logger name="com.rodya" level="INFO"/>
+
+    <root level="WARN">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+
+    <logger name="org.apache.zookeeper" level="warn"/>
+    <logger name="org.apache.dubbo.registry.zookeeper" level="warn"/>
+    <logger name="org.apache.dubbo.config.deploy" level="warn"/>
+    <logger name="org.apache.dubbo.registry.client" level="warn"/>
+    <logger name="org.apache.dubbo.rpc.model" level="warn"/>
+    <logger name="org.apache.dubbo.qos" level="warn"/>
+
+</configuration>

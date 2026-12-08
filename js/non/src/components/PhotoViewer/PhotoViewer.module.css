@@ -1,0 +1,205 @@
+.viewer {
+    position: sticky;
+    top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+    min-width: 0;
+    /* 纯视觉微调：负值上移，正值下移 */
+    transform: translateY(-40px);
+}
+
+/* 固定画框：图片在里面等比缩放，按钮栏不会被推动 */
+.stage {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 62vh;
+    min-height: 260px;
+}
+
+.notePanel {
+    padding: 8px;
+    border: 1px solid #ffffff12;
+    border-radius: 14px;
+    background: #ffffff08;
+}
+
+.image {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: 12px;
+    object-fit: contain;
+}
+
+.placeholder {
+    margin: 0;
+    color: #ffffff40;
+    font-size: 13px;
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.actionButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    color: #ffffffa0;
+    background: #ffffff10;
+    cursor: pointer;
+    transition: color 0.15s ease, background 0.15s ease;
+}
+
+.actionButton svg {
+    width: 22px;
+    height: 22px;
+}
+
+.actionButton:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
+/* 删除按钮推到按钮栏右侧，刷新紧随其后 */
+.deleteButton {
+    margin-left: auto;
+}
+
+.refreshButton {
+    margin-left: 0;
+}
+
+/* 删除确认弹窗 */
+.backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgb(0 0 0 / 72%);
+}
+
+.dialog {
+    width: min(360px, 100%);
+    padding: 20px;
+    border: 1px solid #ffffff18;
+    border-radius: 16px;
+    background: #16191c;
+    box-shadow: 0 24px 60px -20px #000000e0;
+}
+
+.dialogTitle {
+    margin: 0 0 8px;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.dialogText {
+    margin: 0 0 20px;
+    color: #ffffff80;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.dialogActions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.ghostButton {
+    padding: 8px 16px;
+    border: 1px solid #ffffff20;
+    border-radius: 8px;
+    color: #ffffffc0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.ghostButton:hover {
+    background: #ffffff10;
+}
+
+.dangerButton {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 8px;
+    color: #ffffff;
+    background: #e5484d;
+    cursor: pointer;
+}
+
+.dangerButton:hover {
+    background: #f05055;
+}
+
+.actionButton:hover {
+    color: #ffffff;
+    background: #ffffff20;
+}
+
+.favoriteActive {
+    color: #ff6b81;
+    background: #ff6b8120;
+}
+
+.favoriteActive:hover {
+    color: #ff8194;
+    background: #ff6b8130;
+}
+
+/* 笔记浮窗：绝对定位挂在整块下方，不撑高布局 */
+.notePanel {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    left: 0;
+    z-index: 5;
+    padding: 8px;
+    border: 1px solid #ffffff12;
+    border-radius: 14px;
+    background: #0b0d0fee;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.note {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 96px;
+    padding: 8px;
+    resize: none;
+    border: none;
+    border-radius: 8px;
+    color: #ffffff;
+    background: transparent;
+    font: inherit;
+    line-height: 1.6;
+}
+
+.note:focus {
+    outline: none;
+}
+
+.note::placeholder {
+    color: #ffffff50;
+}

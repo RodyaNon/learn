@@ -1,0 +1,127 @@
+.layout {
+    display: grid;
+    grid-template-columns: minmax(0, 720px) minmax(0, 1fr);
+    gap: 12px;
+    align-items: center;
+    width: 100%;
+    min-height: 100vh;
+    padding: 32px 12px;
+}
+
+.section {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    min-width: 0;
+}
+
+.rows {
+    display: grid;
+    gap: 12px;
+    width: 100%;
+}
+
+/* 三行滚动的窗口，两侧用缓动遮罩渐隐融进背景 */
+.viewport {
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+    mask-image: linear-gradient(
+        to right,
+        transparent 0,
+        rgb(0 0 0 / 0.04) 14px,
+        rgb(0 0 0 / 0.12) 30px,
+        rgb(0 0 0 / 0.28) 50px,
+        rgb(0 0 0 / 0.5) 72px,
+        rgb(0 0 0 / 0.72) 94px,
+        rgb(0 0 0 / 0.9) 118px,
+        #000 140px,
+        #000 calc(100% - 140px),
+        rgb(0 0 0 / 0.9) calc(100% - 118px),
+        rgb(0 0 0 / 0.72) calc(100% - 94px),
+        rgb(0 0 0 / 0.5) calc(100% - 72px),
+        rgb(0 0 0 / 0.28) calc(100% - 50px),
+        rgb(0 0 0 / 0.12) calc(100% - 30px),
+        rgb(0 0 0 / 0.04) calc(100% - 14px),
+        transparent 100%
+    );
+}
+
+.track {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: max-content;
+    animation: gallery-scroll 24s linear infinite;
+}
+
+.item {
+    flex: 0 0 auto;
+    width: auto;
+    /* 缩略图大小 */
+    height: 200px;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    cursor: zoom-in;
+}
+
+.image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.viewport:hover .track,
+.viewport:focus-within .track {
+    animation-play-state: paused;
+}
+
+@keyframes gallery-scroll {
+    to {
+        transform: translateX(calc(-50% - 5px));
+    }
+}
+
+@media (max-width: 900px) {
+    .layout {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 40px 16px 24px;
+    }
+}
+
+@media (max-width: 560px) {
+    .item {
+        height: 140px;
+    }
+
+    .viewport {
+        mask-image: linear-gradient(
+            to right,
+            transparent 0,
+            rgb(0 0 0 / 0.08) 12px,
+            rgb(0 0 0 / 0.3) 34px,
+            rgb(0 0 0 / 0.65) 58px,
+            #000 80px,
+            #000 calc(100% - 80px),
+            rgb(0 0 0 / 0.65) calc(100% - 58px),
+            rgb(0 0 0 / 0.3) calc(100% - 34px),
+            rgb(0 0 0 / 0.08) calc(100% - 12px),
+            transparent 100%
+        );
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .viewport {
+        overflow-x: auto;
+    }
+
+    .track {
+        animation: none;
+    }
+}
