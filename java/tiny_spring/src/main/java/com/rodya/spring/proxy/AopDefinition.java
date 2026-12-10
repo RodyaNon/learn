@@ -1,10 +1,8 @@
 package com.rodya.spring.proxy;
 
-import lombok.Data;
 import java.lang.reflect.Method;
 
 // == spring Advisor  Aop元信息
-@Data
 public class AopDefinition {
     String  aspectBeanName;
     Method method;
@@ -69,6 +67,47 @@ public class AopDefinition {
             throw new IllegalArgumentException("切点里的注解不存在: " + annotationName, e);
         }
 
+    }
+
+
+    public Method getMethod() {
+        return method;
+    }
+
+    public void setMethod(Method method) {
+        this.method = method;
+    }
+
+    public String getAspectBeanName() {
+        return aspectBeanName;
+    }
+
+    public void setAspectBeanName(String aspectBeanName) {
+        this.aspectBeanName = aspectBeanName;
+    }
+
+    public Class<?> getAnnotationType() {
+        return annotationType;
+    }
+
+    public void setAnnotationType(Class<?> annotationType) {
+        this.annotationType = annotationType;
+    }
+
+    public Scope getScope() {
+        return scope;
+    }
+
+    public void setScope(Scope scope) {
+        this.scope = scope;
+    }
+
+    public Kind getKind() {
+        return kind;
+    }
+
+    public void setKind(Kind kind) {
+        this.kind = kind;
     }
 
 }

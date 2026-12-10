@@ -9,7 +9,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 // 切面处理类
 @Component
-public class AspectBeanPostProcessor implements BeanPostProcessor, ApplicationContextAware {
+public class AspectBeanPostProcessor implements BeanPostProcessor, ApplicationContextAware,Ordered{
     private ApplicationContext context;
     private final Map<String, Object> earlyProxyReferences = new ConcurrentHashMap<>();
 
@@ -131,4 +131,8 @@ public class AspectBeanPostProcessor implements BeanPostProcessor, ApplicationCo
     }
 
 
+    @Override
+    public int getOrder() {
+        return LOWEST_PRECEDENCE;
+    }
 }

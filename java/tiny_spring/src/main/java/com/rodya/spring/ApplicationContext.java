@@ -2,7 +2,10 @@ package com.rodya.spring;
 
 import com.rodya.spring.proxy.AopDefinition;
 import com.rodya.spring.proxy.Aspect;
-import lombok.Getter;
+import com.rodya.spring.web.Controller;
+import com.rodya.spring.web.RequestMapping;
+import com.rodya.spring.web.WebHandler;
+
 import java.io.File;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -17,7 +20,6 @@ import java.util.function.Supplier;
 
 public class ApplicationContext {
     // bean 元信息
-    @Getter
     private final Map<String,BeanDefinition> beanDefinitionMap = new HashMap<>();
     private final Map<String, Object> ioc = new HashMap<>();                    // 一级：成品
     private final Map<String, Object> earlyIoc = new HashMap<>();                  // 二级：已决定过的早期引用
@@ -25,10 +27,10 @@ public class ApplicationContext {
     private final Set<String> creating = new LinkedHashSet<>();                    // 创建中，顺便当依赖链用
     private final List<BeanPostProcessor> beanPostProcessors = new ArrayList<>();
     private final boolean allowCircularReferences;
-    @Getter
     // 注解元信息，key = 注解   value = 哪些切面方法操作他。
     private final Map<Class<?>,List<AopDefinition>> aopMetaMap = new HashMap<>();
 
+    Map<String, WebHandler> handlerMap = new HashMap<>();
     // 1.扫包 2.筛选注解 3.处理成BeanDefinition 4.正式初始化Bean
     public ApplicationContext(String packageName) throws Exception {
         this(packageName, false);   // Spring Boot 2.6+：默认不解决环
@@ -40,13 +42,14 @@ public class ApplicationContext {
     }
 
     public void initContext(String packageName) throws Exception {
-        scanPackage(packageName).stream().filter(this::scanCreate).forEach(this::wrapper);
+        scanPackage(packageName).stream().filter(this::canCreate).forEach(this::wrapper);
         // 初始化 Bean预处理器
         initializeBeanPostProcessor();
         // 初始化 切面元信息。我这里是偷懒实现，只考虑解析静态状况。也就是注解，不考虑execution等动态的。且实现细节上不太一样。
         /// Map<Annotation, List<AopDefinition>> 是 倒排索引：从 “注解” 反查切面。有 execution 之后没有键可用，就只能留一个平铺的 List，按 advisor → 目标 正向枚举。
         parseAspects();
         beanDefinitionMap.values().forEach(this::createBean);
+        initHandlerMapping();
     }
 
     private void initializeBeanPostProcessor() {
@@ -54,6 +57,8 @@ public class ApplicationContext {
                 .filter(bd -> BeanPostProcessor.class.isAssignableFrom(bd.getBeanType()))
                 .map(this::createBean)
                 .map((bean) -> (BeanPostProcessor) bean)
+                .sorted(Comparator.comparingInt(bp ->
+                        bp instanceof Ordered o ? o.getOrder() : Ordered.LOWEST_PRECEDENCE))
                 .forEach(beanPostProcessors::add);
     }
 
@@ -200,6 +205,28 @@ public class ApplicationContext {
         return bd == null ? null : doCreateBean(bd);
     }
 
+    private void initHandlerMapping() {
+        for (BeanDefinition bd : beanDefinitionMap.values()) {
+            Class<?> type = bd.getBeanType();
+            if(!type.isAnnotationPresent(Controller.class)) continue;
+            // 去原class拿，如果被代理，注解会被擦除。
+            RequestMapping mapping = type.getAnnotation(RequestMapping.class);
+            String classURL = mapping != null ? mapping.value() : "";
+            // 经过完整生命周期的bean
+            Object bean = getBean(bd.getName());
+            Arrays.stream(type.getDeclaredMethods())
+                    .filter(method -> method.isAnnotationPresent(RequestMapping.class))
+                    .forEach(method -> {
+                        RequestMapping requestMapping = method.getAnnotation(RequestMapping.class);
+                        String key = classURL.concat(requestMapping.value());
+                        WebHandler handler = new WebHandler(method,bean);
+                        if(handlerMap.put(key, handler) != null) {
+                            throw new RuntimeException("controller重复加载？？");
+                        }
+                    });
+        }
+    }
+
     public <T> T getBean(Class<T> beanType) {
         String beanName = this.beanDefinitionMap.values().stream()
                 .filter(bd->beanType.isAssignableFrom(bd.getBeanType()))
@@ -226,7 +253,7 @@ public class ApplicationContext {
     }
 
     // 筛选
-    protected boolean scanCreate(Class<?> type){
+    protected boolean canCreate(Class<?> type){
         return type.isAnnotationPresent(Component.class);
     }
 
@@ -258,5 +285,16 @@ public class ApplicationContext {
             }
         });
         return classList;
+    }
+    public Map<Class<?>, List<AopDefinition>> getAopMetaMap() {
+        return aopMetaMap;
+    }
+
+    public Map<String, BeanDefinition> getBeanDefinitionMap() {
+        return beanDefinitionMap;
+    }
+
+    public Map<String, WebHandler> getHandlerMap() {
+        return handlerMap;
     }
 }
