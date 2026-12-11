@@ -34,6 +34,7 @@ public class DispatchServlet extends HttpServlet implements ApplicationContextAw
 
     /**
      * 初始化handlerMap在ApplicationContext的initHandlerMapping里
+     * <P> 且在正经dispatch里这里是Adapter的活，如何解析参数，如何处理返回值都可以做成拓展点。一旦设计可拓展，框架钩子，就要解决与考虑顺序问题。
      */
     @Override
     protected void service(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
