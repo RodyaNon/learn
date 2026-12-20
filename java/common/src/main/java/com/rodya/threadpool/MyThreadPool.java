@@ -1,7 +1,5 @@
 package com.rodya.threadpool;
 
-import org.apache.dubbo.common.threadpool.ThreadPool;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.*;

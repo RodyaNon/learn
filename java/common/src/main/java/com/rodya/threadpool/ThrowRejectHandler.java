@@ -1,7 +1,5 @@
 package com.rodya.threadpool;
 
-import java.util.concurrent.RejectedExecutionException;
-
 public class ThrowRejectHandler implements RejectHandler {
     @Override
     public void reject(Runnable runnable,MyThreadPool pool) {

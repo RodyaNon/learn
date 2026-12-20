@@ -1,7 +1,5 @@
 package com.rodya.schedule;
 
-import java.util.concurrent.PriorityBlockingQueue;
-
 public class ScheduleService {
 
     Trigger trigger = new Trigger();
