@@ -1,0 +1,7 @@
+{
+  "backends": {
+    "hello": "http://localhost:8081"
+  },
+  "name": "admin",
+  "password": "123456"
+}
