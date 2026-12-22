@@ -132,7 +132,7 @@ public class ApplicationContext {
     /**
      * 被Lambda包装，等遇到循环依赖的时候会被调用，提前new出代理类
      * <P>实际上就是把本来 BPP 写在after里的aop写进getEarlyBeanReference里使其能被提前调用，其实一个还很好理解，但多了就出现维护灾难
-     * <P>因为BPP两个方法语义都允许对象被替换，而要走这个提前代理，也就意味着每个可能被提前代理的地方都需要处理详见AspectBPP的写法
+     * <P>因为BPP两个方法语义都允许对象被替换，而要走这个提前代理，也就意味着每个可能被提前代理的地方都需要处理，详见AspectBPP的写法
      * <P>另外 @lazy @DependsOn bean注册顺序都会改变加载机制，维护起来麻烦。倒不如在应用层就限制尽量不允许循环依赖。
      */
     private Object getEarlyBeanReference(Object bean, String beanName) {
